@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ps" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>د صرافۍ او حوالو مدیریت</title>
+    <style>
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: #f2f2f7; margin: 0; padding: 16px; color: #1c1c1e; text-align: right; font-size: 16px; }
+        .container { max-width: 500px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+        h1 { font-size: 22px; font-weight: 800; text-align: center; margin-top: 0; margin-bottom: 20px; color: #007aff; }
+        .tabs-container { display: flex; gap: 6px; margin-bottom: 16px; background: #e5e5ea; padding: 4px; border-radius: 12px; }
+        .tab-btn { flex: 1; padding: 10px 4px; border: none; border-radius: 9px; font-size: 13px; font-weight: bold; cursor: pointer; background: transparent; color: #3a3a3c; transition: all 0.2s ease; }
+        .tab-btn.active { background: #fff; color: #007aff; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        .active-book-title { text-align: center; font-size: 16px; font-weight: bold; margin-bottom: 16px; color: #007aff; background: #e1f0ff; padding: 12px; border-radius: 12px; border: 1px solid #b3d7ff; }
+        .account-summary { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 20px; }
+        .summary-box { padding: 16px; border-radius: 14px; color: white; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .box-green { background: linear-gradient(135deg, #34c759, #28a745); }
+        .box-red { background: linear-gradient(135deg, #ff3b30, #dc3545); }
+        .summary-box h3 { margin: 0 0 10px 0; font-size: 14px; font-weight: bold; border-bottom: 1px solid rgba(255,255,255,0.25); padding-bottom: 6px; opacity: 0.9; }
+        .summary-item { display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+        .no-data { font-size: 14px; font-weight: normal; opacity: 0.8; text-align: center; padding: 4px 0; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .form-group { display: flex; flex-direction: column; }
+        .full-width { grid-column: span 2; }
+        label { font-weight: bold; margin-bottom: 6px; color: #48484a; font-size: 13px; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #d1d1d6; border-radius: 10px; font-size: 15px; outline: none; background: #f2f2f7; color: #1c1c1e; transition: border-color 0.2s; }
+        input:focus, select:focus { border-color: #007aff; background: #fff; }
+        .inline-group { display: flex; gap: 6px; }
+        .inline-group input { flex: 2; }
+        .inline-group select { flex: 1.2; }
+        .btn-group { display: flex; gap: 12px; margin-top: 20px; margin-bottom: 24px; }
+        .btn { flex: 1; padding: 14px; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: transform 0.1s; }
+        .btn:active { transform: scale(0.98); opacity: 0.9; }
+        .btn-green { background-color: #34c759; } 
+        .btn-red { background-color: #ff3b30; } 
+        .btn span { font-size: 11px; font-weight: normal; opacity: 0.85; }
+        .history-section { margin-top: 10px; }
+        .history-title { font-size: 15px; font-weight: bold; margin-bottom: 12px; color: #3a3a3c; border-bottom: 2px solid #e5e5ea; padding-bottom: 6px; }
+        .table-wrapper { overflow-x: auto; border: 1px solid #e5e5ea; border-radius: 12px; background: #fff; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: center; min-width: 450px; }
+        th { background-color: #f2f2f7; color: #007aff; padding: 12px 8px; border-bottom: 1px solid #e5e5ea; font-weight: bold; }
+        td { padding: 12px 8px; border-bottom: 1px solid #f2f2f7; background: #fff; color: #3a3a3c; }
+        tr:last-child td { border-bottom: none; }
+        .badge { padding: 4px 8px; border-radius: 6px; font-weight: bold; color: white; font-size: 11px; display: inline-block; }
+        .badge-baqi { background: #34c759; }
+        .badge-bnam { background: #ff3b30; }
+        .del-btn { background: none; border: none; color: #ff3b30; cursor: pointer; font-size: 16px; padding: 4px 8px; }
+        
+        /* د ډیټا د بیک اپ تڼۍ سټایل */
+        .backup-section { margin-top: 20px; padding: 12px; background: #fafafa; border: 1px dashed #ccc; border-radius: 10px; text-align: center; }
+        .btn-backup { background: #5856d6; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>د صرافۍ مدیریت</h1>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="switchBook('book1', this)">ستانکزی او قیومی</button>
+        <button class="tab-btn" onclick="switchBook('book2', this)">وقار او عزام</button>
+        <button class="tab-btn" onclick="switchBook('book3', this)">کابل ګروپ</button>
+    </div>
+
+    <div class="active-book-title" id="current-book-display">کتابچه:</div>
+    
+    <div class="account-summary">
+        <div class="summary-box box-green">
+            <h3>💰 زما څخه د خلکو امانتونه (زه باقي یم):</h3>
+            <div id="baqi-list" class="no-data">هیڅ نشته</div>
+        </div>
+        
+        <div class="summary-box box-red">
+            <h3>💸 پر خلکو زما پورونه (خلک باقي دي):</h3>
+            <div id="bnam-list" class="no-data">هیڅ نشته</div>
+        </div>
+    </div>
+
+    <div class="form-grid">
+        <div class="form-group">
+            <label>حواله نمبر:</label>
+            <input type="text" id="refNo" placeholder="مثلا: H-102">
+        </div>
+        
+        <div class="form-group">
+            <label>اصلي مقدار او کرنسي:</label>
+            <div class="inline-group">
+                <input type="number" id="amount" placeholder="0" inputmode="decimal">
+                <select id="currency">
+                    <option value="AFN">؋ AFN</option>
+                    <option value="USD">$ USD</option>
+                    <option value="EUR">€ EUR</option>
+                    <option value="TMN">تومن</option>
+                    <option value="PKR">₨ PKR</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group full-width">
+            <label>کمیشن او د کمیشن کرنسي:</label>
+            <div class="inline-group">
+                <input type="number" id="commission" placeholder="0" inputmode="decimal">
+                <select id="commCurrency">
+                    <option value="AFN">؋ AFN</option>
+                    <option value="USD">$ USD</option>
+                    <option value="EUR">€ EUR</option>
+                    <option value="TMN">تومن</option>
+                    <option value="PKR">₨ PKR</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>څوک پیسې ورکوي (راکوونکی):</label>
+            <input type="text" id="pFrom" placeholder="نوم یا شرکت">
+        </div>
+        <div class="form-group">
+            <label>څوک پیسې اخلي (اخیستونکی):</label>
+            <input type="text" id="pTo" placeholder="د مشتري نوم">
+        </div>
+        <div class="form-group">
+            <label>د موبایل شمیره:</label>
+            <input type="tel" id="phone" placeholder="0799xxxxxx">
+        </div>
+        <div class="form-group">
+            <label>ولایت / سیمه:</label>
+            <input type="text" id="location" placeholder="د سیمې نوم">
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn btn-green" onclick="saveData('baqi')">جمع (+) <span>(زه باقي شم)</span></button>
+        <button class="btn btn-red" onclick="saveData('bnam')">بنام (-) <span>(خلک باقي شي)</span></button>
+    </div>
+
+    <div class="history-section">
+        <div class="history-title" id="history-title-display">تاریخچه</div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>بڼه</th>
+                        <th>حواله №</th>
+                        <th>راکوونکی</th>
+                        <th>اخیستونکی</th>
+                        <th>مقدار</th>
+                        <th>کمیشن</th>
+                        <th>حذف</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- د ډیټا خوندیتوب لپاره بیک اپ برخې -->
+    <div class="backup-section">
+        <p style="font-size: 11px; margin: 0 0 8px 0; color: #666;">که چیرې ډیټا پاکه شوه، له دې ځایه کوډ کاپي او محفوظ کړئ:</p>
+        <button class="btn-backup" onclick="exportData()">د حسابونو کاپي کول (Backup)</button>
+        <button class="btn-backup" style="background:#8e8e93;" onclick="importData()">بیا ځلي اچول (Restore)</button>
+    </div>
+</div>
+
+<script>
+    const bookNames = { book1: "حواله جات ستانکزی او قیومی", book2: "وقار او عزام حوالی", book3: "کابل حوالو ګروپ" };
+    let currentBook = 'book1';
+    let mainBook = [];
+    const symbols = { AFN: '؋', USD: '$', EUR: '€', TMN: 'تومن', PKR: '₨' };
+
+    // پرمختللی ډیټابیس (IndexedDB) چې آیفون یې په بندولو نه پاکوي
+    let db;
+    const request = indexedDB.open("SarafyAppDB", 1);
+
+    request.onerror = function() {
+        // که چیرې پرمختللی ډیټابیس کار ونه کړي، عادي حافظه کاروي
+        loadFromLocalStorage();
+    };
+
+    request.onsuccess = function(event) {
+        db = event.target.result;
+        loadBookData();
+    };
+
+    request.onupgradeneeded = function(event) {
+        let dbInstance = event.target.result;
+        if (!dbInstance.objectStoreNames.contains("books")) {
+            dbInstance.createObjectStore("books", { keyPath: "id" });
+        }
+    };
+
+    function loadBookData() {
+        if (!db) { loadFromLocalStorage(); return; }
+        const transaction = db.transaction(["books"], "readonly");
+        const store = transaction.objectStore("books");
+        const req = store.get(currentBook);
+        
+        req.onsuccess = function() {
+            if (req.result) {
+                mainBook = req.result.data;
+            } else {
+                mainBook = JSON.parse(localStorage.getItem('safari_' + currentBook)) || [];
+            }
+            updateUI(false);
+        };
+        req.onerror = function() { loadFromLocalStorage(); };
+    }
+
+    function saveBookData() {
+        localStorage.setItem('safari_' + currentBook, JSON.stringify(mainBook));
+        if (!db) return;
+        const transaction = db.transaction(["books"], "readwrite");
+        const store = transaction.objectStore("books");
+        store.put({ id: currentBook, data: mainBook });
+    }
+
+    function loadFromLocalStorage() {
+        mainBook = JSON.parse(localStorage.getItem('safari_' + currentBook)) || [];
+        updateUI(false);
+    }
+
+    function switchBook(bookId, element) {
+        currentBook = bookId;
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        element.classList.add('active');
+        loadBookData();
+        clearForm();
+    }
+
+    function saveData(type) {
+        const refNo = document.getElementById('refNo').value.trim() || 'نلري';
+        const currency = document.getElementById('currency').value;
+        const amount = parseFloat(document.getElementById('amount').value) || 0;
+        const commission = parseFloat(document.getElementById('commission').value) || 0;
+        const commCurrency = document.getElementById('commCurrency').value;
+        const pFrom = document.getElementById('pFrom').value.trim();
+        const pTo = document.getElementById('pTo').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const location = document.getElementById('location').value.trim();
+
+        if (amount <= 0 || !pFrom || !pTo) {
+            alert("مهرباني وکړئ مقدار، د چا څخه او د چا ته نومونه ضرور ولیکئ!");
+            return;
+        }
+
+        const entry = { id: Date.now(), type: type, refNo: refNo, currency: currency, amount: amount, commission: commission, commCurrency: commCurrency, pFrom: pFrom, pTo: pTo, phone: phone, location: location };
+        mainBook.unshift(entry);
+        updateUI(true);
+        clearForm();
+    }
+
+    function deleteItem(id) {
+        if(confirm("ایا غواړئ دا معامله پاکه کړئ؟")) {
+            mainBook = mainBook.filter(item => item.id !== id);
+            updateUI(true);
+        }
+    }
+
+    function clearForm() {
+        document.getElementById('refNo').value = '';
+        document.getElementById('amount').value = '';
+        document.getElementById('commission').value = '';
+        document.getElementById('pFrom').value = '';
+        document.getElementById('pTo').value = '';
+        document.getElementById('phone').value = '';
+        document.getElementById('location').value = '';
+    }
+
+    function updateUI(shouldSave = true) {
+        if (shouldSave) { saveBookData(); }
+
+        document.getElementById('current-book-display').innerText = "کتابچه: " + bookNames[currentBook];
+        document.getElementById('history-title-display').innerText = "د " + bookNames[currentBook] + " تاریخچه";
+        
+        const baqiTotals = { AFN: 0, USD: 0, EUR: 0, TMN: 0, PKR: 0 };
+        const bnamTotals = { AFN: 0, USD: 0, EUR: 0, TMN: 0, PKR: 0 };
+
+        mainBook.forEach(item => {
+            if (item.type === 'baqi') {
+                baqiTotals[item.currency] += item.amount;
+                baqiTotals[item.commCurrency] -= item.commission;
+            } else {
+                bnamTotals[item.currency] += item.amount;
+                bnamTotals[item.commCurrency] += item.commission;
+            }
+        });
+
+        const finalBaqi = { AFN: 0, USD: 0, EUR: 0, TMN: 0, PKR: 0 };
+        const finalBnam = { AFN: 0, USD: 0, EUR: 0, TMN: 0, PKR: 0 };
+
+        for (const curr in symbols) {
+            let diff = baqiTotals[curr] - bnamTotals[curr];
+            if (diff > 0) finalBaqi[curr] = diff;
+            else if (diff < 0) finalBnam[curr] = Math.abs(diff);
+        }
+
+        const baqiDiv = document.getElementById('baqi-list');
+        baqiDiv.innerHTML = '';
+        let hasBaqi = false;
+        for (const [curr, val] of Object.entries(finalBaqi)) {
+            if (val > 0) { hasBaqi = true; baqiDiv.innerHTML += `<div class="summary-item"><span>${curr}:</span> <span>${val.toFixed(2)} ${symbols[curr]}</span></div>`; }
+        }
+        if (!hasBaqi) baqiDiv.innerHTML = `<div class="no-data">پر تاسو هیڅ پور نشته (پاک)</div>`;
+
+        const bnamDiv = document.getElementById('bnam-list');
+        bnamDiv.innerHTML = '';
+        let hasBnam = false;
+        for (const [curr, val] of Object.entries(finalBnam)) {
+            if (val > 0) { hasBnam = true; bnamDiv.innerHTML += `<div class="summary-item"><span>${curr}:</span> <span>${val.toFixed(2)} ${symbols[curr]}</span></div>`; }
+        }
+        if (!hasBnam) bnamDiv.innerHTML = `<div class="no-data">خلک ستاسو څخه پاک دي</div>`;
+
+        const tbody = document.getElementById('table-body');
+        tbody.innerHTML = '';
+        mainBook.forEach((item) => {
+            const badge = item.type === 'baqi' ? `<span class="badge badge-baqi">جمع</span>` : `<span class="badge badge-bnam">بنام</span>`;
+            tbody.innerHTML += `<tr><td>${badge}</td><td>${item.refNo}</td><td>${item.pFrom}</td><td>${item.pTo}</td><td style="font-weight:bold;">${item.amount} ${symbols[item.currency]}</td><td>${item.commission} ${symbols[item.commCurrency]}</td><td><button class="del-btn" onclick="deleteItem(${item.id})">❌</button></td></tr>`;
+        });
+    }
+
+    // د ډیټا د ډاډ لپاره د بیک اپ سیسټم
+    function exportData() {
+        const dataStr = JSON.stringify(mainBook);
+        navigator.clipboard.writeText(dataStr).then(() => {
+            alert("ستاسو د دې کتابچې ټول حسابونه کاپي شول! په خپل نوټ پیډ (Notes) کې یې پیسټ او خوندي کړئ.");
+        }).catch(() => {
+            alert("کوډ په اتومات ډول کاپي نشو، لاندې متن کاپي کړئ:\n\n" + dataStr);
+        });
+    }
+
+    function importData() {
+        const json = prompt("کاپي شوی مالي کوډ دلته پیسټ کړئ:");
+        if (json) {
+            try {
+                const parsed = JSON.parse(json);
+                if (Array.isArray(parsed)) {
+                    mainBook = parsed;
+                    updateUI(true);
+                    alert("حسابونه په بریالیتوب سره بیرته راستانه شول!");
+                } else { alert("کوډ سم نه دی!"); }
+            } catch(e) { alert("غلط متن مو پیسټ کړی دی!"); }
+        }
+    }
+</script>
+
+</body>
+</html>
